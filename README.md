@@ -10,6 +10,7 @@
 [![TOML](https://img.shields.io/badge/TOML-1.1.0-green.svg)](https://toml.io/en/v1.1.0)
 [![CI](https://github.com/ikelaiah/toml-fp/actions/workflows/ci.yml/badge.svg)](https://github.com/ikelaiah/toml-fp/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/Version-1.2.0-blueviolet.svg)](CHANGELOG.md)
+[![Part of FP Toolkit](https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg)](https://ikelaiah.github.io/fp-toolkit/)
 
 A [TOML](https://toml.io/) parser and serializer for Free Pascal, with full [TOML v1.1.0](https://toml.io/en/v1.1.0) support.
 
