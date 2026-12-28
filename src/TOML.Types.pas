@@ -407,9 +407,13 @@ var
   TimeStart: Integer;
   Time: string;
   Hour, Minute, Second, MilliSecond: Word;
+  Settings: TFormatSettings;
 begin
   if FRawValue = '' then
   begin
+    // ':' in a format stands for the locale's separator; TOML needs a colon.
+    Settings := DefaultFormatSettings;
+    Settings.TimeSeparator := ':';
     // Milliseconds are written only when present.
     Time := TimePart;
     DecodeTime(FValue, Hour, Minute, Second, MilliSecond);
@@ -417,13 +421,13 @@ begin
       Time := Time + '.zzz';
     case FKind of
       tdtOffsetDateTime:
-        Result := FormatDateTime(DatePart + '"T"' + Time + '"Z"', FValue);
+        Result := FormatDateTime(DatePart + '"T"' + Time + '"Z"', FValue, Settings);
       tdtLocalDateTime:
-        Result := FormatDateTime(DatePart + '"T"' + Time, FValue);
+        Result := FormatDateTime(DatePart + '"T"' + Time, FValue, Settings);
       tdtLocalDate:
-        Result := FormatDateTime(DatePart, FValue);
+        Result := FormatDateTime(DatePart, FValue, Settings);
       tdtLocalTime:
-        Result := FormatDateTime(Time, FValue);
+        Result := FormatDateTime(Time, FValue, Settings);
     end;
     Exit;
   end;

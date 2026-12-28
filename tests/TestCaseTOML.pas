@@ -2419,6 +2419,31 @@ begin
 
   AssertRejected('i = 9223372036854775808');
   AssertRejected('i = -9223372036854775809');
+
+  // Other bases have the same upper limit; they must not wrap to negative.
+  Doc := ParseTOML(Join([
+    'hex = 0x7FFFFFFFFFFFFFFF',
+    'oct = 0o777777777777777777777',
+    'bin = 0b' + StringOfChar('1', 63),
+    'padded = 0x00000000000000000001']));
+  try
+    AssertEquals('hex max', High(Int64), Doc.GetInteger(['hex'], 0));
+    AssertEquals('oct max', High(Int64), Doc.GetInteger(['oct'], 0));
+    AssertEquals('bin max', High(Int64), Doc.GetInteger(['bin'], 0));
+    AssertEquals('leading zeros', 1, Doc.GetInteger(['padded'], 0));
+  finally
+    Doc.Free;
+  end;
+
+  AssertRejected('i = 0x8000000000000000');
+  AssertRejected('i = 0xFFFFFFFFFFFFFFFF');
+  AssertRejected('i = 0x10000000000000000');
+  AssertRejected('i = 0o1000000000000000000000');
+  AssertRejected('i = 0o1777777777777777777777');
+  AssertRejected('i = 0o2000000000000000000000');
+  AssertRejected('i = 0o7777777777777777777777');
+  AssertRejected('i = 0b1' + StringOfChar('0', 63));
+  AssertRejected('i = 0b1' + StringOfChar('0', 64));
 end;
 
 procedure TTOMLTestCase.Test95_ArrayOfTablesBracketsMustBeAdjacent;
@@ -2708,6 +2733,7 @@ end;
 procedure TTOMLTestCase.Test108_TDateTimeSerializesAsLocal;
 var
   Value: TTOMLDateTime;
+  Saved: Char;
 begin
   Value := TOMLDateTime(EncodeDate(2026, 11, 17) + EncodeTime(9, 30, 0, 0));
   AssertTrue('TDateTime has no zone, so it is local', Value.Kind = tdtLocalDateTime);
@@ -2715,6 +2741,15 @@ begin
     SerializeSingle('d', Value));
   AssertEquals('Milliseconds when present', 'd = 2026-11-17T09:30:00.250' + LineEnding,
     SerializeSingle('d', TOMLDateTime(EncodeDate(2026, 11, 17) + EncodeTime(9, 30, 0, 250))));
+
+  Saved := DefaultFormatSettings.TimeSeparator;
+  DefaultFormatSettings.TimeSeparator := '.';
+  try
+    AssertEquals('Time separator is always ":"', 'd = 2026-11-17T09:30:00' + LineEnding,
+      SerializeSingle('d', TOMLDateTime(EncodeDate(2026, 11, 17) + EncodeTime(9, 30, 0, 0))));
+  finally
+    DefaultFormatSettings.TimeSeparator := Saved;
+  end;
 end;
 
 procedure TTOMLTestCase.Test109_DuplicateKeyReportsLine;

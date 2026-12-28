@@ -1380,6 +1380,11 @@ begin
     else
       Val(Value, IntValue, Code);
 
+    // Val reads the other bases as 64-bit patterns, so a value above
+    // High(Int64) comes back negative. The sign is already stripped here.
+    if (Code = 0) and (IntValue < 0) then
+      Code := 1;
+
     // Negate decimals by re-parsing with the sign so that -9223372036854775808
     // (which has no positive Int64 counterpart) is accepted.
     if (Code <> 0) and IsNegative and (Value <> '') and (Value[1] in ['0'..'9']) then
